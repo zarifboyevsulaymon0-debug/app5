@@ -1,0 +1,78 @@
+    <!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Web Data Scraper</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body { background: #0f172a; color: #f8fafc; font-family: 'Inter', sans-serif; padding: 40px; }
+        .container { max-width: 900px; margin: 0 auto; background: #1e293b; padding: 30px; border-radius: 20px; border: 1px solid #334155; }
+        h2 { color: #38bdf8; text-align: center; }
+        .input-area { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex: 1; padding: 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: white; outline: none; }
+        button { background: #38bdf8; color: #0f172a; border: none; padding: 12px 25px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #0ea5e9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #0f172a; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #334155; }
+        th { background: #334155; color: #38bdf8; }
+        .export-btn { background: #22c55e; margin-top: 20px; width: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Data Scraper & Excel Exporter</h2>
+    <p style="font-size: 14px; color: #94a3b8;">Pastga biron bir matnli ma'lumotni tashlang (masalan, ro'yxat):</p>
+    
+    <div class="input-area">
+        <textarea id="rawData" style="width: 100%; height: 150px; background: #0f172a; color: white; border: 1px solid #334155; border-radius: 10px; padding: 10px;" placeholder="Ism: Ali, Tel: +99890... (har bir qatorga yangi ma'lumot)"></textarea>
+    </div>
+    
+    <button onclick="processData()">MA'LUMOTNI JADVALLASHTIRISH</button>
+
+    <table id="dataTable" style="display: none;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Ma'lumot</th>
+                <th>Vaqt</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <button id="exportBtn" class="export-btn" style="display: none;" onclick="exportToExcel()">EXCEL FAYLGA YUKLASH (.XLSX)</button>
+</div>
+
+<script>
+    function processData() {
+        const raw = document.getElementById('rawData').value.trim();
+        if (!raw) return alert("Ma'lumot kiriting!");
+
+        const rows = raw.split('\n');
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+
+        rows.forEach((row, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${row}</td>
+                <td>${new Date().toLocaleTimeString()}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('dataTable').style.display = "table";
+        document.getElementById('exportBtn').style.display = "block";
+    }
+
+    function exportToExcel() {
+        const table = document.getElementById("dataTable");
+        const wb = XLSX.utils.table_to_book(table, {sheet: "Sheet JS"});
+        XLSX.writeFile(wb, "ScrapedData.xlsx");
+    }
+</script>
+
+</body>
+</html>
